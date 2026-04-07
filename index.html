@@ -1287,6 +1287,9 @@
                     onkeyup="if(event.key==='Enter')handleLogin()">
             </div>
             <button class="lbl" onclick="handleLogin()">로그인</button>
+            <div style="text-align:center; margin-top: 16px;">
+                <span class="btn-lo" onclick="handleResetPassword()">비밀번호를 잊으셨나요?</span>
+            </div>
         </div>
     </div>
 
@@ -1655,6 +1658,27 @@
             if (curU && DB) {
                 db.collection('clinics').doc(curU.uid).set(DB).catch(e => console.error("데이터 저장 실패", e));
             }
+        }
+
+        function handleResetPassword() {
+            const id = document.getElementById('l-id').value.trim();
+            if (!id) { alert('비밀번호를 초기화할 이메일(아이디)을 입력해주세요.'); return; }
+
+            if (!confirm(`'${id}' 주소로 비밀번호 재설정 이메일을 보내시겠습니까?`)) return;
+
+            auth.sendPasswordResetEmail(id)
+                .then(() => {
+                    alert('입력하신 이메일로 비밀번호 재설정 링크가 발송되었습니다.\n이메일을 확인해주세요.');
+                })
+                .catch((error) => {
+                    if (error.code === 'auth/user-not-found') {
+                        alert('가입되지 않은 이메일입니다.');
+                    } else if (error.code === 'auth/invalid-email') {
+                        alert('유효하지 않은 이메일 형식입니다.');
+                    } else {
+                        alert('이메일 발송 실패: ' + error.message);
+                    }
+                });
         }
 
         function handleLogin() {
